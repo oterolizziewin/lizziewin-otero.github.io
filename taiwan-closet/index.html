@@ -86,6 +86,32 @@ main{padding-block:24px 64px}
 .fchip .pv{width:48px;height:48px;border-radius:8px;background:var(--soft);display:grid;place-items:center;overflow:hidden;font-size:12px;font-weight:700;flex:none}
 .fchip .pv img{width:100%;height:100%;object-fit:cover;border:0;border-radius:0}
 .fchip span{flex:1;overflow-wrap:anywhere;font-size:14px}
+/* conference */
+.talkbar{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;background:var(--jade);color:var(--onjade);border-radius:16px;padding:14px 18px;margin-bottom:14px;text-decoration:none}
+.talkbar b{font:800 20px Syne,sans-serif}
+.talk{background:var(--jade);color:var(--onjade);border-radius:20px;padding:clamp(16px,3vw,26px);margin-bottom:22px}
+.talk .k{font-size:14px;opacity:.85}
+.talk h3{font-size:clamp(22px,3.4vw,30px);margin:6px 0 8px;line-height:1.15}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.facts div{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px}
+.facts b{display:block;font-size:18px}
+.order{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.order li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.08);font-size:15px}
+.order li.me{background:#f3c84b;color:#2a2200;font-weight:600}
+.ccols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+.srows{list-style:none;margin:0;padding:0}
+.srows>li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.srows time{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}
+.srows .room{color:var(--mute);font-size:14px}
+.srows .kn{font-size:14px;margin-top:2px}
+.subs{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.subs li{font-size:14px;padding:4px 8px;border-radius:8px;background:var(--soft)}
+.subs li.me,.srows>li.me{background:color-mix(in srgb,var(--butter) 45%,var(--bg))}
+.srows>li.break{color:var(--mute)}
+.panel p{margin:0 0 8px;font-size:15px}
+.panel+.panel{margin-top:14px}
+@media(max-width:860px){.ccols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.srows>li{grid-template-columns:minmax(0,1fr);gap:2px}}
 /* itinerary */
 .days{display:grid;gap:18px}
 .day{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;border-top:3px solid var(--ink);padding-top:14px}
@@ -229,6 +255,7 @@ input[type=color]{width:44px;height:34px;border:1px solid var(--line);border-rad
 </header>
 <div class="tabs pad"><nav class="wrap" id="tabs">
   <a class="tab" href="#home">Home</a>
+  <a class="tab" href="#conference">PACLIC 40</a>
   <a class="tab" href="#docs">Documents</a>
   <a class="tab" href="#itinerary">Itinerary</a>
   <a class="tab" href="#places">Places</a>
@@ -246,7 +273,7 @@ const CATS=[['top','Tops'],['knit','Knits & long sleeves'],['outer','Jackets & o
 const CATN=Object.fromEntries(CATS);
 const HANG=['outer','dress','knit','top','skirt','bottom','sleep'];
 const SLOTS=['Travel','Day','Night','Sleep'];
-const DOCG=['Entering Taiwan','Leaving the Philippines','Bookings','Money & ID','Other'];
+const DOCG=['Entering Taiwan','PACLIC-40','Leaving the Philippines','Bookings','Money & ID','Other'];
 const KINDS=['Sight','Night market','Nature','Shopping','Café','Temple','Museum','Other'];
 const SWATCH=['#ffffff','#f1e6d2','#d8c3a5','#8b6b4a','#1b1b1b','#6b7280','#1e3a8a','#7aa7d9','#0d5c55','#9bc59d','#d62e1f','#f4a7b9','#f3c84b','#7c3aed'];
 const PAIR={top:['bottom','skirt','outer','shoes'],knit:['bottom','skirt','outer','shoes'],bottom:['top','knit','outer','shoes'],skirt:['top','knit','outer','shoes'],dress:['outer','shoes','bag','acc'],outer:['dress','top','knit','bottom'],shoes:['bottom','skirt','dress'],bag:['dress','top','knit'],acc:['dress','top','knit','outer'],sleep:['sleep'],basics:[],other:[]};
@@ -332,50 +359,55 @@ const WX={Taipei:[19,14,'cool, drizzly days, bring an umbrella'],Jiufen:[16,12,'
 function seedTrip(days){
   const D=n=>days[n]?.id||'';
   const docs=[
-   ['Passport','Entering Taiwan','Valid at least 6 months from arrival. Add a photo of the photo page.','',''],
-   ['Visa-free entry check','Entering Taiwan','Philippine passports get 14 days visa-free (Aug 1, 2026 – Jul 31, 2027). No visa to upload, just confirm your stay is 14 days or less.','https://www.boca.gov.tw/',''],
-   ['Taiwan Arrival Card (TWAC)','Entering Taiwan','Fill online before you fly (allowed a few days ahead; check the window on the site). Screenshot the confirmation.','https://twac.immigration.gov.tw/',''],
-   ['Return flight e-ticket','Entering Taiwan','Officers can ask for proof you are leaving within 14 days.','',''],
-   ['Hotel bookings (all nights)','Entering Taiwan','Address in Chinese helps for taxis too.','',''],
-   ['eTravel QR code','Leaving the Philippines','Register within 72 hours before your flight. Free on the official site.','https://etravel.gov.ph/',''],
-   ['Travel tax receipt','Leaving the Philippines','Often already in the airfare; check your ticket breakdown.','',''],
-   ['Proof of work and funds','Leaving the Philippines','Bring what an immigration officer may ask for: client contract or COE, ITR, bank certificate.','',''],
-   ['Flight confirmation','Bookings','Booking reference and baggage allowance.','',''],
-   ['Travel insurance','Bookings','Policy number and emergency hotline.','',''],
-   ['HSR / train tickets','Bookings','Taipei to Taichung on the High Speed Rail.','',''],
-   ['Tours and vouchers','Bookings','Klook / KKday QR codes for day trips.','',''],
-   ['Bank card + cash plan','Money & ID','Tell your bank you are travelling. Withdraw TWD at 7-Eleven ATMs.','',''],
-   ['Emergency contacts','Money & ID','Family, hotel number, Manila Economic and Cultural Office (MECO) in Taipei.','','']
+   ['Passport','Entering Taiwan','Valid at least 6 months from arrival. Add a photo of the photo page.',''],
+   ['Visa-free entry check','Entering Taiwan','Philippine passports get 14 days visa-free (Aug 1, 2026 – Jul 31, 2027). No visa to upload, just confirm your stay is 14 days or less.','https://www.boca.gov.tw/'],
+   ['Taiwan Arrival Card (TWAC)','Entering Taiwan','Fill online before you fly (allowed a few days ahead; check the window on the site). Screenshot the confirmation.','https://twac.immigration.gov.tw/'],
+   ['Return flight e-ticket','Entering Taiwan','Officers can ask for proof you are leaving within 14 days.',''],
+   ['Hotel bookings (all nights)','Entering Taiwan','Address in Chinese helps for taxis too.',''],
+   ['Acceptance / invitation letter','PACLIC-40','Shows why you are travelling. Keep it ready for immigration on both ends. Request it with paper ID 185, your passport name, title and affiliation; it arrives by email in 2–3 days.','https://paclic2026.github.io/invitation.html'],
+   ['Registration receipt','PACLIC-40','At least one author must register (the acceptance email asked for early bird by Nov 20). Regular registration closes Dec 9, 23:59 Taipei time.','https://registration.linguistics.ntu.edu.tw'],
+   ['Our paper (camera-ready PDF)','PACLIC-40','',''],
+   ['Presentation slides (PDF backup)','PACLIC-40','Keep a copy here, on a USB stick and in your email in case the laptop fails.',''],
+   ['Conference program','PACLIC-40','Our paper #185: Thu Dec 10, Session 1A, 10:30–12:10, Conference Room 1 (4th talk). Full schedule in the PACLIC 40 tab.','https://paclic2026.github.io/program.html'],
+   ['Travel authority / approval','PACLIC-40','If your school or office requires one. Immigration may ask for it with the invitation letter.',''],
+   ['eTravel QR code','Leaving the Philippines','Register within 72 hours before your flight. Free on the official site.','https://etravel.gov.ph/'],
+   ['Travel tax receipt','Leaving the Philippines','Often already in the airfare; check your ticket breakdown. Some travellers can apply for an exemption, so check if one applies to you.',''],
+   ['Proof of work, school and funds','Leaving the Philippines','Bring what an officer may ask for: school ID or COE, ITR, bank certificate, plus the PACLIC-40 invitation letter.',''],
+   ['Flight confirmation','Bookings','Booking reference and baggage allowance.',''],
+   ['Travel insurance','Bookings','Policy number and emergency hotline.',''],
+   ['Tours and vouchers','Bookings','Klook / KKday QR codes for the Jiufen and Shifen day trip.',''],
+   ['Bank card + cash plan','Money & ID','Tell your bank you are travelling. Withdraw TWD at 7-Eleven ATMs.',''],
+   ['Emergency contacts','Money & ID','Family, hotel number, conference organisers, Manila Economic and Cultural Office (MECO) in Taipei.','']
   ].map(([title,group,note,link])=>({id:uid(),title,group,note,link,files:[],ready:false}));
-  const places=[['Taipei 101','Taipei','Sight','Observatory on the 89th floor; go before sunset.',2],['Elephant Mountain','Taipei','Nature','20-minute stair climb for the classic 101 photo.',2],['Raohe Night Market','Taipei','Night market','Pepper buns at the entrance gate, by Ciyou Temple.',0],['Shilin Night Market','Taipei','Night market','Biggest one; go hungry.',-1],['Longshan Temple','Taipei','Temple','Beautiful lit up at night. Dress modestly.',-1],['Chiang Kai-shek Memorial Hall','Taipei','Sight','Changing of the guard on the hour.',-1],['National Palace Museum','Taipei','Museum','The jade cabbage. Plan 2–3 hours.',-1],['Dihua Street','Taipei','Shopping','Old shophouses, tea, dried goods, cute cafés.',-1],['Ximending','Taipei','Shopping','Street fashion, snacks, photo booths.',5],['Songshan Cultural and Creative Park','Taipei','Sight','Design shops in an old tobacco factory.',2],['Beitou Thermal Valley','Beitou','Nature','Steaming green lake; free.',3],['Yangmingshan','Yangmingshan','Nature','Volcanic hikes, Xiaoyoukeng fumaroles.',3],['Jiufen Old Street','Jiufen','Sight','A-Mei Tea House at dusk when the lanterns light up.',1],['Shifen sky lanterns','Shifen','Sight','Write wishes and release a lantern on the rail tracks.',1],['Shifen Waterfall','Shifen','Nature','Short walk from the old street.',1],['Tamsui Old Street','Tamsui','Sight','Sunset at Fisherman’s Wharf.',-1],['Rainbow Village','Taichung','Sight','Painted houses, quick stop.',4],['Fengjia Night Market','Taichung','Night market','Huge and full of new snacks.',4],['Gaomei Wetlands','Taichung','Nature','Windmills and sunset reflections.',-1],['Miyahara','Taichung','Café','Ice cream and pineapple cakes in an old eye clinic.',4],['Sun Moon Lake','Sun Moon Lake','Nature','Cycle or take the ropeway; long day from Taichung.',-1]].map(([name,city,kind,note,d])=>({id:uid(),name,city,kind,note,done:false,dayId:d>=0?D(d):''}));
-  const foods=[['Xiaolongbao','小籠包','Din Tai Fung, Taipei 101 branch','Taipei','Book a queue number on arrival.',2],['Beef noodle soup','牛肉麵','Yong Kang Beef Noodles','Taipei','Braised (紅燒) is the classic.',-1],['Braised pork rice','滷肉飯','Any local shop; Jin Feng near CKS Hall','Taipei','Cheap, perfect breakfast or late snack.',-1],['Pepper bun','胡椒餅','Raohe Night Market entrance','Taipei','Baked in a clay oven. Hot inside!',0],['Bubble milk tea','珍珠奶茶','Chun Shui Tang (Taichung original) or anywhere','Taichung','Order less sugar: 半糖 (half) or 微糖 (light).',4],['Brown sugar boba milk','黑糖珍珠鮮奶','Tiger Sugar / Xing Fu Tang','Taipei','',-1],['Stinky tofu','臭豆腐','Any night market','Taipei','Fried is the easy starter version.',0],['Oyster omelette','蚵仔煎','Night markets','Taipei','',-1],['Gua bao','刈包','Lan Jia Gua Bao, Gongguan','Taipei','Taiwanese pork belly bun.',-1],['Scallion pancake','蔥抓餅','Street stalls','Taipei','Add egg.',-1],['Taro balls','芋圓','A-Gan Yi, Jiufen','Jiufen','Hot version is great in winter.',1],['Peanut ice cream roll','花生捲冰淇淋','Jiufen Old Street','Jiufen','Has cilantro! Ask without if you don’t like it.',1],['Fried chicken cutlet','雞排','Hot-Star / Shilin','Taipei','Bigger than your face.',-1],['Soy milk breakfast','豆漿 + 蛋餅','Fu Hang Dou Jiang','Taipei','Go before 7:30 am to beat the line.',3],['Strawberry shaved ice','草莓冰','Winter special at ice shops','Taipei','Mango is summer; winter is strawberry season.',-1],['Pineapple cake','鳳梨酥','SunnyHills or Chia Te','Taipei','Best pasalubong.',5],['Sun cake','太陽餅','Taichung bakeries','Taichung','Flaky, Taichung’s specialty.',4]].map(([name,zh,where,city,note,d])=>({id:uid(),name,zh,where,city,note,done:false,dayId:d>=0?D(d):''}));
+  const places=[['National Taiwan University','Taipei','Sight','PACLIC-40 venue. Gongguan MRT station (green line) is at the main gate; walk up Royal Palm Boulevard.',2],['Gongguan Night Market','Taipei','Night market','Right by NTU. Lunch break after the talk, or dinner on day 2 or 3.',2],['Taipei 101','Taipei','Sight','Observatory on the 89th floor; open until 10 pm, so it works after conference sessions.',3],['Elephant Mountain','Taipei','Nature','20-minute stair climb for the classic 101 photo. Sunset is around 5:10 pm in December.',-1],['Raohe Night Market','Taipei','Night market','Pepper buns at the entrance gate, by Ciyou Temple.',0],['Shilin Night Market','Taipei','Night market','Biggest one; go hungry.',4],['Shida Night Market','Taipei','Night market','Student area one stop from NTU; cheap eats and shops.',-1],['Longshan Temple','Taipei','Temple','Next to the welcome dinner hotel; beautiful lit up at night. Dress modestly.',2],['Chiang Kai-shek Memorial Hall','Taipei','Sight','Changing of the guard on the hour.',-1],['National Palace Museum','Taipei','Museum','The jade cabbage. Plan 2–3 hours.',-1],['Dihua Street','Taipei','Shopping','Old shophouses, tea, dried goods and pasalubong.',5],['Ximending','Taipei','Shopping','Street fashion, snacks, photo booths.',-1],['Songshan Cultural and Creative Park','Taipei','Sight','Design shops in an old tobacco factory.',-1],['Beitou Thermal Valley','Beitou','Nature','Steaming green lake; free.',-1],['Yangmingshan','Yangmingshan','Nature','Volcanic hikes, Xiaoyoukeng fumaroles.',-1],['Jiufen Old Street','Jiufen','Sight','A-Mei Tea House at dusk when the lanterns light up.',1],['Shifen sky lanterns','Shifen','Sight','Write wishes and release a lantern on the rail tracks.',1],['Shifen Waterfall','Shifen','Nature','Short walk from the old street.',1],['Tamsui Old Street','Tamsui','Sight','Sunset at Fisherman’s Wharf.',-1],['Rainbow Village','Taichung','Sight','Painted houses; only if you add a Taichung day.',-1],['Fengjia Night Market','Taichung','Night market','Huge and full of new snacks.',-1],['Miyahara','Taichung','Café','Ice cream and pineapple cakes in an old eye clinic.',-1],['Sun Moon Lake','Sun Moon Lake','Nature','Long day trip; better on a future visit.',-1]].map(([name,city,kind,note,d])=>({id:uid(),name,city,kind,note,done:false,dayId:d>=0?D(d):''}));
+  const foods=[['Xiaolongbao','小籠包','Din Tai Fung, Taipei 101 branch','Taipei','Book a queue number on arrival.',3],['Beef noodle soup','牛肉麵','Yong Kang Beef Noodles','Taipei','Braised (紅燒) is the classic.',-1],['Braised pork rice','滷肉飯','Any local shop; Jin Feng near CKS Hall','Taipei','Cheap, perfect breakfast or late snack.',-1],['Pepper bun','胡椒餅','Raohe Night Market entrance','Taipei','Baked in a clay oven. Hot inside!',0],['Bubble milk tea','珍珠奶茶','Chun Shui Tang or any shop in Gongguan','Taipei','Order less sugar: 半糖 (half) or 微糖 (light).',2],['Brown sugar boba milk','黑糖珍珠鮮奶','Tiger Sugar / Xing Fu Tang','Taipei','',-1],['Stinky tofu','臭豆腐','Any night market','Taipei','Fried is the easy starter version.',0],['Oyster omelette','蚵仔煎','Night markets','Taipei','',-1],['Gua bao','刈包','Lan Jia Gua Bao, Gongguan (near NTU)','Taipei','Taiwanese pork belly bun. Celebrate the talk!',2],['Scallion pancake','蔥抓餅','Street stalls','Taipei','Add egg.',-1],['Taro balls','芋圓','A-Gan Yi, Jiufen','Jiufen','Hot version is great in winter.',1],['Peanut ice cream roll','花生捲冰淇淋','Jiufen Old Street','Jiufen','Has cilantro! Ask without if you don’t like it.',1],['Fried chicken cutlet','雞排','Hot-Star, Shilin','Taipei','Bigger than your face.',4],['Soy milk breakfast','豆漿 + 蛋餅','Any breakfast shop near the hotel','Taipei','Light, quick breakfast before presenting.',2],['Strawberry shaved ice','草莓冰','Winter special at ice shops','Taipei','Mango is summer; winter is strawberry season.',-1],['Pineapple cake','鳳梨酥','SunnyHills or Chia Te','Taipei','Best pasalubong.',5],['Sun cake','太陽餅','Taichung bakeries (also sold in Taipei)','Taichung','Flaky, Taichung’s specialty.',-1]].map(([name,zh,where,city,note,d])=>({id:uid(),name,zh,where,city,note,done:false,dayId:d>=0?D(d):''}));
   return {docs,places,foods};
 }
 function seed(){
   const it=(name,cat,color,o={})=>({id:uid(),name,cat,color,img:'',qty:1,packed:false,notes:'',...o});
-  const I={tee:it('White baby tee','top','#ffffff'),stripe:it('Striped long sleeve','knit','#1e3a8a',{notes:'Navy and white stripes'}),sweat:it('Cream knit sweater','knit','#f1e6d2'),cardi:it('Brown cardigan','knit','#8b6b4a'),blk:it('Black fitted top','top','#1b1b1b'),
-  jeans:it('Wide-leg jeans','bottom','#7aa7d9'),trou:it('Black trousers','bottom','#1b1b1b'),cargo:it('Grey track pants','bottom','#6b7280',{notes:'For hiking and travel days'}),skirt:it('Pleated midi skirt','skirt','#d8c3a5'),
-  dress:it('Red slip dress','dress','#d62e1f'),trench:it('Beige trench coat','outer','#d8c3a5'),wind:it('Light rain jacket','outer','#0d5c55',{notes:'Packable, for Jiufen drizzle'}),puff:it('Black puffer vest','outer','#1b1b1b'),
-  snk:it('White sneakers','shoes','#ffffff'),boots:it('Ankle boots','shoes','#1b1b1b'),sandal:it('Slides','shoes','#8b6b4a',{notes:'Hotel and hot springs'}),
-  cross:it('Crossbody bag','bag','#8b6b4a'),tote:it('Canvas tote','bag','#f1e6d2'),cap:it('Baseball cap','acc','#1e3a8a'),scarf:it('Knit scarf','acc','#d62e1f'),
+  const I={tee:it('White baby tee','top','#ffffff'),blouse:it('Ivory blouse','top','#f1e6d2',{notes:'Presentation day'}),stripe:it('Striped long sleeve','knit','#1e3a8a',{notes:'Navy and white stripes'}),sweat:it('Cream knit sweater','knit','#f1e6d2'),cardi:it('Brown cardigan','knit','#8b6b4a'),blk:it('Black fitted top','top','#1b1b1b'),
+  jeans:it('Wide-leg jeans','bottom','#7aa7d9'),trou:it('Black trousers','bottom','#1b1b1b'),cargo:it('Grey track pants','bottom','#6b7280',{notes:'Travel days'}),skirt:it('Pleated midi skirt','skirt','#d8c3a5'),
+  dress:it('Red slip dress','dress','#d62e1f'),blazer:it('Black blazer','outer','#1b1b1b',{notes:'Conference days; rooms can be cold'}),trench:it('Beige trench coat','outer','#d8c3a5'),wind:it('Light rain jacket','outer','#0d5c55',{notes:'Packable, for Jiufen drizzle'}),puff:it('Black puffer vest','outer','#1b1b1b'),
+  snk:it('White sneakers','shoes','#ffffff'),loafer:it('Black loafers','shoes','#1b1b1b',{notes:'Comfortable enough to stand and present'}),boots:it('Ankle boots','shoes','#8b6b4a'),
+  cross:it('Crossbody bag','bag','#8b6b4a'),tote:it('Laptop tote','bag','#f1e6d2',{notes:'Fits laptop + charger'}),cap:it('Baseball cap','acc','#1e3a8a'),scarf:it('Knit scarf','acc','#d62e1f'),
   pj1:it('Pink pajama set','sleep','#f4a7b9'),pj2:it('Grey lounge set','sleep','#6b7280',{notes:'Doubles as plane outfit'}),
   und:it('Underwear','basics','#f1e6d2',{qty:7}),sock:it('Socks','basics','#ffffff',{qty:7})};
   const st=a=>a.map(([time,text])=>({id:uid(),time,text}));
-  const days=[['Taipei','Arrive, check in, Raohe night market',[['10:00','Land at Taoyuan, buy EasyCard + SIM'],['11:30','Airport MRT to Taipei Main Station'],['15:00','Hotel check-in, nap'],['19:00','Raohe Night Market']]],
-  ['Jiufen','Day trip: Shifen lanterns + Jiufen old street',[['08:30','Train to Ruifang, then Pingxi line'],['10:30','Shifen lanterns and waterfall'],['15:00','Bus to Jiufen'],['17:00','A-Mei Tea House at lantern time']]],
-  ['Taipei','Taipei 101, Songshan Cultural Park, café hopping',[['10:00','Songshan Cultural Park'],['13:00','Din Tai Fung lunch'],['16:00','Elephant Mountain for sunset'],['19:30','Dinner near 101']]],
-  ['Beitou','Yangmingshan morning, Beitou hot springs',[['07:00','Soy milk breakfast'],['09:00','Yangmingshan hike'],['14:00','Beitou Thermal Valley'],['16:00','Hot spring soak']]],
-  ['Taichung','HSR to Taichung: Rainbow Village, Fengjia night market',[['09:00','HSR Taipei to Taichung (1 hr)'],['11:00','Rainbow Village'],['14:00','Miyahara'],['18:00','Fengjia Night Market']]],
-  ['Taipei','Ximending shopping, fly home',[['10:00','Check out, store bags'],['11:00','Ximending + pasalubong'],['16:00','Airport MRT, 3 hrs before flight']]]].map(([city,plan,s])=>({id:uid(),city,plan,stops:st(s)}));
+  const days=[['Taipei','Arrive, check in, Raohe night market',[['10:00','Land at Taoyuan, buy EasyCard + SIM'],['11:30','Airport MRT to Taipei Main Station'],['15:00','Hotel check-in, rest'],['19:00','Raohe Night Market']]],
+  ['Jiufen','Day trip: Shifen lanterns + Jiufen, rehearse at night',[['08:30','Train to Ruifang, then Pingxi line'],['10:30','Shifen lanterns and waterfall'],['15:00','Bus to Jiufen'],['17:00','A-Mei Tea House at lantern time'],['21:00','Back at hotel: one full run-through of the talk']]],
+  ['Taipei','PACLIC 40 day 1: our talk (Session 1A) + welcome dinner',[['07:00','Light breakfast'],['07:30','MRT Green Line to Gongguan, Exit 3'],['08:00','Registration & badge, Main Foyer'],['08:45','Opening ceremony, Main Auditorium'],['09:00','Keynote: Wei Lu'],['10:00','Coffee break: test slides in Conference Room 1'],['10:30','Session 1A, Conference Room 1: our paper #185 is 4th of 4'],['12:10','Lunch at Gongguan (gua bao!)'],['13:00','Poster Session 1'],['14:00','Parallel sessions'],['17:30','Welcome dinner, Caesar Metro Taipei (Longshan Temple MRT)'],['20:15','Longshan Temple lit up at night, next door']]],
+  ['Taipei','PACLIC 40 day 2, Taipei 101 at night',[['08:15','Registration'],['09:00','Keynote: Marie-Catherine de Marneffe'],['10:30','Parallel sessions'],['13:00','Poster Session 2'],['14:00','Keynote: Kathleen Rastle'],['15:10','Parallel sessions until 17:55'],['18:30','Din Tai Fung at Taipei 101'],['20:00','Taipei 101 observatory']]],
+  ['Taipei','PACLIC 40 day 3, closing, Shilin Night Market',[['09:00','Keynote: Sanghoun Song'],['10:30','Special session honouring Prof. Chu-Ren Huang'],['13:00','Poster Session 3'],['14:00','Parallel sessions'],['16:50','Closing ceremony'],['19:00','Shilin Night Market']]],
+  ['Taipei','Pasalubong shopping, fly home',[['09:30','Check out, store bags'],['10:00','Dihua Street + pineapple cakes'],['','Airport MRT, 3 hrs before flight']]]].map(([city,plan,s])=>({id:uid(),city,plan,stops:st(s)}));
   const fo=(d,slot,name,ids,notes='')=>({id:uid(),dayId:days[d].id,slot,name,itemIds:ids.map(k=>I[k].id),inspo:[],notes});
   return {v:2,title:'Taiwan Trip',start:'2026-12-08',days,items:Object.values(I),...seedTrip(days),
   outfits:[fo(0,'Travel','Comfy flight',['pj2','cardi','snk','tote'],'Layers for the cold plane'),fo(0,'Night','Night market casual',['tee','jeans','cardi','snk','cross']),fo(0,'Sleep','PJs',['pj1']),
   fo(1,'Day','Lantern day',['stripe','jeans','wind','snk','cross','cap'],'Red lantern photo: wear stripes so the lantern pops'),fo(1,'Sleep','PJs',['pj1']),
-  fo(2,'Day','City chic',['sweat','skirt','trench','boots','tote']),fo(2,'Night','Dinner at 101',['dress','trench','boots','cross','scarf']),fo(2,'Sleep','PJs',['pj2']),
-  fo(3,'Day','Hike + hot spring',['blk','cargo','puff','wind','snk','cap']),fo(3,'Sleep','PJs',['pj1']),
-  fo(4,'Day','Rainbow Village colours',['tee','skirt','cardi','snk','cross']),fo(4,'Sleep','PJs',['pj2']),
-  fo(5,'Day','Shop + fly',['blk','trou','trench','snk','tote'])],
-  checklist:[['Phone + charger + power bank','Tech'],['eSIM or pocket Wi-Fi','Tech'],['Plug: Taiwan is 110V, Type A/B','Tech'],['Folding umbrella','Weather'],['Skincare + sunscreen','Toiletries'],['Toothbrush + paste','Toiletries'],['Laundry bag for dirty clothes','Toiletries'],['Medicine kit','Health'],['Reusable bag for shopping','Extras'],['Empty space for pasalubong','Extras']].map(([text,group])=>({id:uid(),text,group,done:false}))};
+  fo(2,'Day','Presentation look',['blouse','trou','blazer','loafer','tote'],'Polished but comfy for standing. Lay it out the night before.'),fo(2,'Night','Welcome dinner',['blouse','skirt','blazer','boots','cross'],'Swap trousers for the skirt; boots are easier for the temple walk after'),fo(2,'Sleep','PJs',['pj2']),
+  fo(3,'Day','Conference day 2',['sweat','skirt','blazer','boots','tote']),fo(3,'Night','Taipei 101 night',['dress','trench','boots','cross','scarf']),fo(3,'Sleep','PJs',['pj1']),
+  fo(4,'Day','Conference day 3',['stripe','trou','trench','loafer','tote']),fo(4,'Night','Shilin night market',['blk','jeans','puff','snk','cross','cap']),fo(4,'Sleep','PJs',['pj2']),
+  fo(5,'Day','Shop + fly',['tee','cargo','cardi','snk','tote'])],
+  checklist:[['Laptop + charger','Presentation'],['USB-C / HDMI adapter for the projector','Presentation'],['Slides on USB stick + cloud + email','Presentation'],['Presentation clicker','Presentation'],['Printed speaker notes','Presentation'],['Name cards or a QR to your profile','Presentation'],['Phone + charger + power bank','Tech'],['eSIM or pocket Wi-Fi','Tech'],['Plug: Taiwan is 110V, Type A/B','Tech'],['Folding umbrella','Weather'],['Skincare + sunscreen','Toiletries'],['Toothbrush + paste','Toiletries'],['Laundry bag for dirty clothes','Toiletries'],['Medicine kit','Health'],['Reusable bag for shopping','Extras'],['Empty space for pasalubong','Extras']].map(([text,group])=>({id:uid(),text,group,done:false}))};
 }
 function migrate(s){
   if(!s||!s.items)return null;
@@ -451,7 +483,8 @@ function vHome(){
   const T=[['docs','t1','Documents',`${dr}/${S.docs.length}`,'ready for immigration'],['itinerary','t2','Itinerary',S.days.length,'days planned, hour by hour'],['places','t3','Places to visit',S.places.length,`saved · ${S.places.filter(p=>p.done).length} visited`],['food','t4','Food to try',S.foods.length,`dishes · ${S.foods.filter(f=>f.done).length} tried`],['ootd','t5','Outfits (OOTD)',S.outfits.filter(o=>o.slot!=='Sleep').length,'looks for every day'],['packing','t6','Packing',all?Math.round(pk/all*100)+'%':'0%','packed']];
   const today=new Date();today.setHours(0,0,0,0);let di=Math.round((today-dDate(0))/864e5);if(di<0||di>=S.days.length)di=0;
   const d=S.days[di];const missing=S.docs.filter(x=>!x.ready).slice(0,5);
-  return `<div class="tiles">${T.map(([h,c,t,b,s])=>`<a class="tile ${c}" href="#${h}"><div><b>${b}</b><h3>${t}</h3><p>${s}</p></div><svg viewBox="0 0 64 64" aria-hidden="true">${ICON[h==='ootd'?'ootd':h]}</svg></a>`).join('')}</div>
+  const cn=daysTo(CONF.paper.date);
+  return `<a class="talkbar" href="#conference"><b>Our PACLIC 40 talk</b><span>Thu, Dec 10 · Session 1A, 10:30–12:10 · Conference Room 1, NTU · 4th talk · ${inDays(cn)}</span></a><div class="tiles">${T.map(([h,c,t,b,s])=>`<a class="tile ${c}" href="#${h}"><div><b>${b}</b><h3>${t}</h3><p>${s}</p></div><svg viewBox="0 0 64 64" aria-hidden="true">${ICON[h==='ootd'?'ootd':h]}</svg></a>`).join('')}</div>
   <div class="next"><div class="panel"><h3>${di===0&&Math.round((today-dDate(0))/864e5)<0?'First day':'Today'}: Day ${di+1}, ${esc(d.city)}</h3>${stopsList(d)}<a class="btn small" href="#itinerary">Full itinerary</a></div>
   <div class="panel"><h3>Still to sort out</h3>${missing.length?missing.map(x=>`<div class="row"><input type="checkbox" id="hd-${x.id}" data-toggle="docs:${x.id}"><label for="hd-${x.id}">${esc(x.title)}</label></div>`).join(''):'<p class="note">All documents are ready.</p>'}<a class="btn small" href="#docs" style="margin-top:10px">All documents</a></div></div>`;
 }
@@ -541,7 +574,30 @@ function vPack(){
     <form class="addrow" id="addcheck"><input type="text" id="newcheck" placeholder="Add to checklist, e.g. hair clips"><button class="btn">Add</button></form>
   </div></div>`;
 }
-const VIEWS={home:vHome,docs:vDocs,itinerary:vItin,places:vPlaces,food:vFood,ootd:vOotd,closet:vCloset,packing:vPack};
+const SCHED=[{"date":"2026-12-10","label":"Day 1","weekday":"Thursday","rows":[["08:00","08:45","event","Registration & Badge Collection","Main Foyer"],["08:45","09:00","ceremony","PACLIC 40 Opening Ceremony","Main Auditorium"],["09:00","10:00","keynote","Keynote Speaker I","Main Auditorium",{"speaker":"Wei Lu","aff":"College of Computing & Data Science, Nanyang Technological University, Singapore","talk":"Expansion and Contraction: What It Means to Reason in Language Models"}],["10:00","10:30","break","Coffee Break","Lobby / B2 Registration Desk"],["10:30","12:10","sessions","Parallel Sessions","",{"sessions":[["1M","Natural Language Processing","Main Auditorium"],["1A","Morphosyntax & Language Documentation","Conference Room 1"],["1B","Cognitive Modeling & Psycholinguistics","B113-2"]]}],["12:10","13:00","break","Lunch Break & Poster Setup",""],["13:00","13:50","posters","Poster Session 1","Main Corridor (大走廊)"],["14:00","15:40","sessions","Parallel Sessions","",{"sessions":[["2M","Psycholinguistics & Phonetics","Main Auditorium"],["2A","Multilingual NLP & Evaluation","Conference Room 1"],["2B","Sociolinguistics & Discourse","B113-2"]]}],["15:40","16:30","break","Coffee Break & Mingle","Lobby / B2 Registration Desk"],["17:30","20:00","social","Welcome Dinner (Conference Banquet)","Caesar Metro Taipei (台北凱達大飯店), Longshan Temple MRT Station"]]},{"date":"2026-12-11","label":"Day 2","weekday":"Friday","rows":[["08:15","09:00","event","Registration",""],["09:00","10:00","keynote","Keynote Speaker II","Main Auditorium",{"speaker":"Marie-Catherine de Marneffe","aff":"UCLouvain, Belgium","talk":"Understanding label variation through explanations"}],["10:00","10:30","break","Coffee Break","Lobby / B2 Registration Desk"],["10:30","12:10","sessions","Parallel Sessions","",{"sessions":[["3M","Pragmatics & Discourse Analysis","Main Auditorium"],["3A","Corpus & Historical Linguistics","Conference Room 1"],["3B","Theoretical Syntax & Typology","B113-2"]]}],["12:10","13:00","break","Lunch Break & Poster Setup",""],["13:00","13:50","posters","Poster Session 2","Main Corridor (大走廊)"],["14:00","15:00","keynote","Keynote Speaker III","Main Auditorium",{"speaker":"Kathleen Rastle","aff":"Royal Holloway, University of London, UK","talk":"Learning Morphemes in the Noisy Landscape of Natural Text"}],["15:10","16:25","sessions","Parallel Sessions","",{"sessions":[["4M","Language Resources & Social Computing","Main Auditorium"],["4A","Dialectology & Regional Varieties","Conference Room 1"],["4B","Second Language Acquisition","B113-2"],["8A","Representation Learning & Language Models","B114"]]}],["16:25","16:40","break","Coffee Break","Lobby / B2 Registration Desk"],["16:40","17:55","sessions","Parallel Sessions","",{"sessions":[["5M","Educational Linguistics & Technology","Main Auditorium"],["5A","Corpus Linguistics & Lexicography","Conference Room 1"],["5B","Semantics & Lexical Processing","B113-2"]]}]]},{"date":"2026-12-12","label":"Day 3","weekday":"Saturday","rows":[["08:15","09:00","event","Registration",""],["09:00","10:00","keynote","Keynote Speaker IV","Main Auditorium",{"speaker":"Sanghoun Song","aff":"Korea University, South Korea","talk":"The stochastic parrot speaks only English"}],["10:00","10:30","break","Coffee Break","Lobby / B2 Registration Desk"],["10:30","12:10","sessions","Parallel Sessions","",{"sessions":[["","From Words to Worlds: Celebrating the Scholarly Legacy of Professor Chu-Ren Huang","Main Auditorium"],["6A","LLM Reasoning & Evaluation","Conference Room 1"],["6B","Vision-Language & Multimodal Models","B113-2"]]}],["12:10","13:00","break","Lunch Break & Poster Setup",""],["13:00","13:50","posters","Poster Session 3","Main Corridor (大走廊)"],["13:30","15:15","workshop","JWLLP 36 Workshop","Main Auditorium"],["14:00","15:15","sessions","Parallel Sessions","",{"sessions":[["7A","Machine Translation","Conference Room 1"],["7B","LLM Safety & Alignment","B113-2"]]}],["15:15","15:30","break","Coffee Break","Lobby / B2 Registration Desk"],["15:30","16:45","sessions","Parallel Sessions","",{"sessions":[["8M","Misinformation & AI Content Detection","Main Auditorium"],["8A","Sentiment Analysis & Social Media","Conference Room 1"],["8B","Information Retrieval & Applied NLP","B113-2"]]}],["15:30","16:25","workshop","JWLLP 36 Workshop: Poster Session","Main Corridor (大走廊)"],["16:50","17:20","ceremony","PACLIC 40 Closing Ceremony","Main Auditorium"]]}];
+const SCHED_UPDATED="November 27, 2026";
+const CONF={full:'40th Pacific Asia Conference on Language, Information and Computation',venue:'Humanities Building (人文館), National Taiwan University',address:'No. 1, Sec. 4, Roosevelt Rd., Da’an District, Taipei 106',map:'https://maps.app.goo.gl/zcjXtcjaxmhxuzK3A',site:'https://paclic2026.github.io/',program:'https://paclic2026.github.io/program.html',
+ paper:{id:'185',title:'The Verbal Morphology of Maguindanaon–Laya: An Analysis of Morphological Affixation',authors:'Lizziewin Otero, Junzo Vito Hiratsuka, Joveth Jay Montaña, Jerson Catoto, Geoffrey Marfa',date:'2026-12-10',start:'10:30',end:'12:10',code:'1A',session:'Morphosyntax & Language Documentation',room:'Conference Room 1',
+ talks:[['25','The Absolutive Case in Tёduray Bato-Bato, President Roxas, Cotabato: A Morphosyntactic Analysis of Nominals and Pronominals','Jerson Catoto et al.'],['78','The Consonant System of Maguindanaon Taw sa Laya: A Descriptive Phonetic Analysis','Bai Donna S. Aliman et al.'],['99','Descriptions of Iranun Discourse Particles: A Preliminary Study','King Arman Calingasan, Joe Harvey Mato'],['185','The Verbal Morphology of Maguindanaon–Laya: An Analysis of Morphological Affixation','Lizziewin Otero et al.']]}};
+const daysTo=iso=>{const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(iso+'T00:00')-t)/864e5)};
+const inDays=n=>n>1?`in ${n} days`:n===1?'tomorrow':n===0?'today':'done';
+let cday=0;
+function vConf(){
+  const P=CONF.paper,n=daysTo(P.date),day=SCHED[cday];
+  const row=r=>{const [a,b,kind,title,room,x]=r;const brk=kind==='break';
+    if(x&&x.sessions)return `<li><time>${a}–${b}</time><div><b>${esc(title)}</b><ul class="subs">${x.sessions.map(([c,t,rm])=>`<li class="${c===P.code&&day.date===P.date?'me':''}">${c?`<b>${esc(c)}</b> · `:''}${esc(t)} <span class="room">· ${esc(rm)}</span>${c===P.code&&day.date===P.date?' · <b>our talk, 4th</b>':''}</li>`).join('')}</ul></div></li>`;
+    return `<li class="${brk?'break':''}"><time>${a}–${b}</time><div><b>${esc(title)}</b>${room?` <span class="room">· ${esc(room)}</span>`:''}${x&&x.speaker?`<div class="kn">${esc(x.speaker)} (${esc(x.aff.split(', ').slice(-2).join(', '))}): “${esc(x.talk)}”</div>`:''}</div></li>`};
+  return `<div class="bar"><h2>PACLIC 40</h2><div class="btns"><a class="btn" href="${CONF.program}" target="_blank" rel="noopener">Official program</a><a class="btn" href="${CONF.map}" target="_blank" rel="noopener">Map</a></div></div>
+  <p class="note" style="margin:-8px 0 18px">${CONF.full} · Dec 10–12, 2026 · ${CONF.venue}. Program copied from the official site (last updated ${esc(SCHED_UPDATED)}); check it for changes.</p>
+  <section class="talk"><div class="k">Our talk · Paper #${P.id} · ${inDays(n)}</div><h3>${esc(P.title)}</h3><div class="k">${esc(P.authors)}</div>
+  <div class="facts"><div><span class="k">When</span><b>Thu, Dec 10</b>${P.start}–${P.end} session</div><div><span class="k">Where</span><b>${esc(P.room)}</b>Humanities Building, NTU</div><div><span class="k">Session</span><b>${P.code} · ${esc(P.session)}</b></div><div><span class="k">Order</span><b>4th of 4 talks</b>last in the session</div><div><span class="k">Format</span><b>Oral</b>per the invitation letter</div></div>
+  <ol class="order">${P.talks.map((t,i)=>`<li class="${t[0]===P.id?'me':''}"><span>${i+1}</span><span>#${t[0]} · ${esc(t[1])} <span style="opacity:.8">· ${esc(t[2])}</span></span></li>`).join('')}</ol></section>
+  <div class="ccols"><div><div class="chips">${SCHED.map((d,i)=>`<button class="chip" data-cday="${i}" aria-pressed="${i===cday}">${d.label} · ${d.weekday.slice(0,3)} ${fmt(new Date(d.date+'T00:00'),{month:'short',day:'numeric'})}</button>`).join('')}</div><ul class="srows">${day.rows.map(row).join('')}</ul></div>
+  <div><div class="panel"><h3>Getting to NTU</h3><p><b>MRT:</b> Green Line to Gongguan Station, Exit 3, then 3–5 minutes' walk.</p><p><b>From Taoyuan airport:</b> Airport MRT to Taipei Main Station (about 35–39 min, NT$160), walk to Beimen (G13) and take the Green Line to Gongguan (about 15 min).</p><p><b>Taxi from the airport:</b> about 40–50 min, NT$1,100–1,500.</p><p class="note">${esc(CONF.address)}</p></div>
+  <div class="panel"><h3>Welcome dinner</h3><p><b>Thu, Dec 10 · 17:30–20:00</b> at Caesar Metro Taipei (台北凱達大飯店), by Longshan Temple MRT. One seat is included with each registration; extra guests are US$50.</p></div>
+  <div class="panel"><h3>Talk details to check</h3><p>Talk length, Q&amp;A time and slide format aren't on the website. Your acceptance email says the presentation format is in <a href="https://cmt3.research.microsoft.com/PACLIC2026" target="_blank" rel="noopener">CMT</a> with the reviews, so check there or ask your session chair. Bring slides as PDF + PPTX on a USB stick.</p><p><b>Invitation letter:</b> saved in the Documents tab.</p><p><b>Contact:</b> paclic2026@gmail.com</p></div></div></div>`;
+}
+const VIEWS={conference:vConf,home:vHome,docs:vDocs,itinerary:vItin,places:vPlaces,food:vFood,ootd:vOotd,closet:vCloset,packing:vPack};
 function route(){const h=location.hash.slice(1);return VIEWS[h]?h:'home'}
 function render(){head();const r=route();document.getElementById('view').innerHTML=VIEWS[r]();document.querySelectorAll('.tab').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+r?'page':'false'))}
 /* modal */
@@ -711,7 +767,7 @@ function editFit(fid,dayId){
 /* events */
 document.addEventListener('click',e=>{
   if(M.contains(e.target))return;
-  const t=e.target.closest('[data-item],[data-fit],[data-act],[data-filter],[data-pcity],[data-ffil],[data-delcheck],[data-doc],[data-place],[data-food],[data-editday]');if(!t)return;
+  const t=e.target.closest('[data-item],[data-fit],[data-act],[data-filter],[data-pcity],[data-ffil],[data-cday],[data-delcheck],[data-doc],[data-place],[data-food],[data-editday]');if(!t)return;
   const ds=t.dataset;
   if(ds.item)editItem(ds.item);
   else if(ds.fit)editFit(ds.fit);
@@ -722,6 +778,7 @@ document.addEventListener('click',e=>{
   else if(ds.filter){filter=ds.filter;render()}
   else if(ds.pcity){pcity=ds.pcity;render()}
   else if(ds.ffil){ffil=ds.ffil;render()}
+  else if(ds.cday){cday=+ds.cday;render()}
   else if(ds.delcheck){S.checklist=S.checklist.filter(c=>c.id!==ds.delcheck);save();render()}
   else{const a=ds.act;
     if(a==='newfit')editFit(null,ds.day);
