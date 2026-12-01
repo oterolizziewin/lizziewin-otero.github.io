@@ -112,6 +112,29 @@ main{padding-block:24px 64px}
 .panel+.panel{margin-top:14px}
 @media(max-width:860px){.ccols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.srows>li{grid-template-columns:minmax(0,1fr);gap:2px}}
+.docimg{display:block;width:100%;border:1px solid var(--line);border-radius:12px;padding:0;background:#fff;cursor:zoom-in;overflow:hidden}
+.docimg img{display:block;width:100%;border:0;border-radius:0}
+.zoom{position:fixed;inset:0;z-index:40;background:#111;overflow:auto;padding:calc(56px + env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px);cursor:zoom-in}
+.zoom img{display:block;width:100%;max-width:1100px;margin:0 auto}
+.zoom.big{cursor:zoom-out}.zoom.big img{width:220%;max-width:none}
+.zclose{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:41}
+.imm-sum{border:3px solid var(--ink);border-radius:20px;padding:clamp(16px,3vw,24px);margin-bottom:20px;background:var(--card)}
+.imm-sum h3{font-size:clamp(24px,4vw,34px);margin-bottom:12px}
+.imm-sum dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 16px;margin:0;font-size:17px}
+.imm-sum dt{color:var(--mute);font-size:15px;padding-top:2px}
+.imm-sum dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.imm-h{font-size:22px;margin:22px 0 10px}
+.imm{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.ib{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:18px;background:var(--card);padding:12px;cursor:pointer;min-height:96px}
+.ib:hover{border-color:var(--ink)}
+.ib .pv{width:72px;height:72px;border-radius:10px;background:var(--soft);overflow:hidden;display:grid;place-items:center;font-weight:700;color:var(--mute)}
+.ib .pv img{width:100%;height:100%;object-fit:cover;object-position:top}
+.ib b{display:block;font-size:19px;line-height:1.2}
+.ib .zh{font-size:16px}
+.ib.miss{border-style:dashed;opacity:.75}
+.zoom .zt{position:fixed;top:0;left:0;right:0;z-index:41;background:#111;color:#fff;font-weight:700;padding:calc(14px + env(safe-area-inset-top,0px)) 110px 12px 16px;font-size:17px}
+.zoom img+img{margin-top:14px}
+@media(max-width:640px){.imm-sum dl{grid-template-columns:minmax(0,1fr);gap:0 0}.imm-sum dd{margin-bottom:8px}}
 /* itinerary */
 .days{display:grid;gap:18px}
 .day{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;border-top:3px solid var(--ink);padding-top:14px}
@@ -255,6 +278,7 @@ input[type=color]{width:44px;height:34px;border:1px solid var(--line);border-rad
 </header>
 <div class="tabs pad"><nav class="wrap" id="tabs">
   <a class="tab" href="#home">Home</a>
+  <a class="tab" href="#immigration">Immigration</a>
   <a class="tab" href="#conference">PACLIC 40</a>
   <a class="tab" href="#docs">Documents</a>
   <a class="tab" href="#itinerary">Itinerary</a>
@@ -400,7 +424,7 @@ function seed(){
   ['Taipei','PACLIC 40 day 3, closing, Shilin Night Market',[['09:00','Keynote: Sanghoun Song'],['10:30','Special session honouring Prof. Chu-Ren Huang'],['13:00','Poster Session 3'],['14:00','Parallel sessions'],['16:50','Closing ceremony'],['19:00','Shilin Night Market']]],
   ['Taipei','Pasalubong shopping, fly home',[['09:30','Check out, store bags'],['10:00','Dihua Street + pineapple cakes'],['','Airport MRT, 3 hrs before flight']]]].map(([city,plan,s])=>({id:uid(),city,plan,stops:st(s)}));
   const fo=(d,slot,name,ids,notes='')=>({id:uid(),dayId:days[d].id,slot,name,itemIds:ids.map(k=>I[k].id),inspo:[],notes});
-  return {v:2,title:'Taiwan Trip',start:'2026-12-08',days,items:Object.values(I),...seedTrip(days),
+  return {v:2,title:'Taiwan Trip',start:'2026-12-08',summary:{name:'',nationality:'Filipino',affiliation:'',purpose:'Presenting a paper at PACLIC 40 (40th Pacific Asia Conference on Language, Information and Computation), National Taiwan University, Dec 10–12, 2026',stay:'6 days: Dec 8–13, 2026',address:'',flight:'',contact:'PACLIC 40 organisers, paclic2026@gmail.com'},days,items:Object.values(I),...seedTrip(days),
   outfits:[fo(0,'Travel','Comfy flight',['pj2','cardi','snk','tote'],'Layers for the cold plane'),fo(0,'Night','Night market casual',['tee','jeans','cardi','snk','cross']),fo(0,'Sleep','PJs',['pj1']),
   fo(1,'Day','Lantern day',['stripe','jeans','wind','snk','cross','cap'],'Red lantern photo: wear stripes so the lantern pops'),fo(1,'Sleep','PJs',['pj1']),
   fo(2,'Day','Presentation look',['blouse','trou','blazer','loafer','tote'],'Polished but comfy for standing. Lay it out the night before.'),fo(2,'Night','Welcome dinner',['blouse','skirt','blazer','boots','cross'],'Swap trousers for the skirt; boots are easier for the temple walk after'),fo(2,'Sleep','PJs',['pj2']),
@@ -484,7 +508,7 @@ function vHome(){
   const today=new Date();today.setHours(0,0,0,0);let di=Math.round((today-dDate(0))/864e5);if(di<0||di>=S.days.length)di=0;
   const d=S.days[di];const missing=S.docs.filter(x=>!x.ready).slice(0,5);
   const cn=daysTo(CONF.paper.date);
-  return `<a class="talkbar" href="#conference"><b>Our PACLIC 40 talk</b><span>Thu, Dec 10 · Session 1A, 10:30–12:10 · Conference Room 1, NTU · 4th talk · ${inDays(cn)}</span></a><div class="tiles">${T.map(([h,c,t,b,s])=>`<a class="tile ${c}" href="#${h}"><div><b>${b}</b><h3>${t}</h3><p>${s}</p></div><svg viewBox="0 0 64 64" aria-hidden="true">${ICON[h==='ootd'?'ootd':h]}</svg></a>`).join('')}</div>
+  return `<a class="btn main" href="#immigration" style="width:100%;min-height:56px;font-size:18px;margin-bottom:12px">Show immigration documents</a><a class="talkbar" href="#conference"><b>Our PACLIC 40 talk</b><span>Thu, Dec 10 · Session 1A, 10:30–12:10 · Conference Room 1, NTU · 4th talk · ${inDays(cn)}</span></a><div class="tiles">${T.map(([h,c,t,b,s])=>`<a class="tile ${c}" href="#${h}"><div><b>${b}</b><h3>${t}</h3><p>${s}</p></div><svg viewBox="0 0 64 64" aria-hidden="true">${ICON[h==='ootd'?'ootd':h]}</svg></a>`).join('')}</div>
   <div class="next"><div class="panel"><h3>${di===0&&Math.round((today-dDate(0))/864e5)<0?'First day':'Today'}: Day ${di+1}, ${esc(d.city)}</h3>${stopsList(d)}<a class="btn small" href="#itinerary">Full itinerary</a></div>
   <div class="panel"><h3>Still to sort out</h3>${missing.length?missing.map(x=>`<div class="row"><input type="checkbox" id="hd-${x.id}" data-toggle="docs:${x.id}"><label for="hd-${x.id}">${esc(x.title)}</label></div>`).join(''):'<p class="note">All documents are ready.</p>'}<a class="btn small" href="#docs" style="margin-top:10px">All documents</a></div></div>`;
 }
@@ -494,7 +518,7 @@ function vDocs(){
   const r=S.docs.filter(d=>d.ready).length;
   return `<div class="bar"><h2>Documents</h2><div class="btns"><span class="note" style="align-self:center">${r} of ${S.docs.length} ready</span><button class="btn main" data-act="newdoc">+ Add document</button></div></div>
   <p class="note" style="margin:-8px 0 20px">Tap a document to open it full screen, for example to show at immigration. ${docRef?'Files are saved privately to this page in your Claude account.':'Files are saved in this browser only, so keep the originals on your phone too.'}</p>
-  ${groups.map(g=>{const ds=S.docs.filter(d=>d.group===g);if(!ds.length)return '';return `<div class="dgroup"><h3>${esc(g)}</h3><div class="dgrid">${ds.map(d=>{const f=d.files[0];return `<button class="doc" data-doc="${d.id}"><span class="pv">${f?(isPdf(f)?'PDF':`<img src="${esc(safeSrc(f.src))}" alt="">`):'—'}</span><span><b>${esc(d.title)}</b><span class="note">${esc(d.note).slice(0,90)}${d.note.length>90?'…':''}</span><br><span class="state ${d.ready?'ok':d.files.length?'file':''}">${d.ready?'Ready':d.files.length?`${d.files.length} file${d.files.length>1?'s':''}`:'To do'}</span></span></button>`}).join('')}</div></div>`}).join('')}`;
+  ${groups.map(g=>{const ds=S.docs.filter(d=>d.group===g);if(!ds.length)return '';return `<div class="dgroup"><h3>${esc(g)}</h3><div class="dgrid">${ds.map(d=>{const f=d.files.find(x=>!isPdf(x))||d.files[0];return `<button class="doc" data-doc="${d.id}"><span class="pv">${f?(isPdf(f)?'PDF':`<img src="${esc(safeSrc(f.src))}" alt="">`):'—'}</span><span><b>${esc(d.title)}</b><span class="note">${esc(d.note).slice(0,90)}${d.note.length>90?'…':''}</span><br><span class="state ${d.ready?'ok':d.files.length?'file':''}">${d.ready?'Ready':d.files.length?`${d.files.length} file${d.files.length>1?'s':''}`:'To do'}</span></span></button>`}).join('')}</div></div>`}).join('')}`;
 }
 function vItin(){
   return `<div class="bar"><h2>Itinerary</h2><div class="btns"><button class="btn" data-act="trip">Trip settings</button><button class="btn main" data-act="addday">+ Add a day</button></div></div>
@@ -597,14 +621,30 @@ function vConf(){
   <div class="panel"><h3>Welcome dinner</h3><p><b>Thu, Dec 10 · 17:30–20:00</b> at Caesar Metro Taipei (台北凱達大飯店), by Longshan Temple MRT. One seat is included with each registration; extra guests are US$50.</p></div>
   <div class="panel"><h3>Talk details to check</h3><p>Talk length, Q&amp;A time and slide format aren't on the website. Your acceptance email says the presentation format is in <a href="https://cmt3.research.microsoft.com/PACLIC2026" target="_blank" rel="noopener">CMT</a> with the reviews, so check there or ask your session chair. Bring slides as PDF + PPTX on a USB stick.</p><p><b>Invitation letter:</b> saved in the Documents tab.</p><p><b>Contact:</b> paclic2026@gmail.com</p></div></div></div>`;
 }
-const VIEWS={conference:vConf,home:vHome,docs:vDocs,itinerary:vItin,places:vPlaces,food:vFood,ootd:vOotd,closet:vCloset,packing:vPack};
+const OFF={tw:[['Passport','護照','passport'],['Return flight e-ticket','回程機票','return flight'],['Hotel booking','住宿訂房證明','hotel'],['Conference invitation letter','會議邀請函','invitation'],['Conference registration receipt','會議註冊收據','registration receipt'],['Taiwan Arrival Card','入境登記表','arrival card']],
+ ph:[['Passport','','passport'],['eTravel QR','','etravel'],['Conference invitation letter','','invitation'],['Travel authority','','travel authority'],['Proof of work, school and funds','','proof of'],['Return flight e-ticket','','return flight'],['Hotel booking','','hotel'],['Registration receipt','','registration receipt']]};
+const findDoc=k=>S.docs.find(d=>d.title.toLowerCase().includes(k));
+function vImm(){
+  const m=S.summary||{};const rows=[['Name (as in passport)',m.name],['Nationality',m.nationality],['Affiliation',m.affiliation],['Purpose of visit',m.purpose],['Length of stay',m.stay],['Address in Taiwan',m.address],['Return flight',m.flight],['Contact in Taiwan',m.contact]];
+  const btn=([en,zh,k])=>{const d=findDoc(k);const img=d&&d.files.find(f=>!isPdf(f));return `<button class="ib ${d&&d.files.length?'':'miss'}" ${d?`data-imm="${d.id}"`:''}><span class="pv">${img?`<img src="${esc(safeSrc(img.src))}" alt="">`:d&&d.files.length?'PDF':'—'}</span><span><b>${en}</b>${zh?`<span class="zh" lang="zh-Hant">${zh}</span><br>`:''}<span class="meta">${!d?'Not in Documents':d.files.length?(d.ready?'Ready · tap to show':'Tap to show'):'No file yet · tap to add'}</span></span></button>`};
+  return `<div class="bar"><h2>Immigration</h2><button class="btn" data-act="summary">Edit summary</button></div>
+  <section class="imm-sum"><h3>Travel summary</h3><dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b?esc(b):'<span class="meta">Not filled in</span>'}</dd>`).join('')}</dl></section>
+  <h3 class="imm-h">At Taiwan immigration</h3><div class="imm">${OFF.tw.map(btn).join('')}</div>
+  <h3 class="imm-h">Leaving the Philippines</h3><div class="imm">${OFF.ph.map(btn).join('')}</div>
+  <p class="note" style="margin-top:18px">This page needs internet. Before you fly, also save screenshots of the summary and each document in your phone's Photos in case the airport Wi-Fi is slow.</p>`;
+}
+function editSummary(){
+  const m={name:'',nationality:'',affiliation:'',purpose:'',stay:'',address:'',flight:'',contact:'',...(S.summary||{})};
+  simpleForm('Travel summary',[['name','Name (as in passport)'],['nationality','Nationality'],['affiliation','School / work'],['purpose','Purpose of visit','textarea'],['stay','Length of stay'],['address','Address in Taiwan (hotel)','textarea'],['flight','Return flight'],['contact','Contact in Taiwan','textarea']],m,o=>{S.summary=o});
+}
+const VIEWS={immigration:vImm,conference:vConf,home:vHome,docs:vDocs,itinerary:vItin,places:vPlaces,food:vFood,ootd:vOotd,closet:vCloset,packing:vPack};
 function route(){const h=location.hash.slice(1);return VIEWS[h]?h:'home'}
 function render(){head();const r=route();document.getElementById('view').innerHTML=VIEWS[r]();document.querySelectorAll('.tab').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+r?'page':'false'))}
 /* modal */
 const M=document.getElementById('modal');
 function open(html,mount){M.innerHTML=`<div class="ov"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;const ov=M.firstChild;ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-close]'))close()});mount&&mount(ov.firstChild);const f=ov.querySelector('input:not([type=file]),select,button');f&&f.focus({preventScroll:true})}
 function close(){M.innerHTML='';deferred=false;render()}
-addEventListener('keydown',e=>{if(e.key==='Escape'&&M.innerHTML)close()});
+addEventListener('keydown',e=>{const z=document.querySelector('.zoom');if(e.key==='Escape'){if(z)z.remove();else if(M.innerHTML)close()}});
 function shrinkURL(file,max,q=.8){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
 const toBlob=u=>fetch(u).then(r=>r.blob());
 async function storeFile(file,max){
@@ -615,9 +655,20 @@ async function storeFile(file,max){
     if(!pdf){blob=await toBlob(await shrinkURL(file,max,.85));type='image/jpeg'}
     const r=await assets.upload(blob,{type});return {src:'/_blob/'+r.id,name:file.name,type};
   }
-  if(pdf){if(file.size>1.5e6)throw new Error('PDF too big to keep in this browser: save a screenshot instead');return {src:await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)}),name:file.name,type}}
+  if(pdf){if(file.size>1.5e6)throw new Error('PDF too big to keep in this browser: save a screenshot instead');return {src:await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)}),name:file.name,type:'application/pdf'}}
   return {src:await shrinkURL(file,Math.min(max,1200),.8),name:file.name,type:'image/jpeg'};
 }
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';let pdfLoad=null;
+function loadPdfjs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);return pdfLoad||(pdfLoad=new Promise((res,rej)=>{const add=f=>new Promise((r,j)=>{const t=document.createElement('script');t.src=PDFJS+f;t.onload=r;t.onerror=j;document.head.append(t)});add('pdf.worker.min.js').then(()=>add('pdf.min.js')).then(()=>{const Lb=window.pdfjsLib;Lb.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';res(Lb)}).catch(e=>{pdfLoad=null;rej(e)})}))}
+async function pdfPages(file,max=8){const Lb=await loadPdfjs();const doc=await Lb.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const out=[];for(let i=1;i<=Math.min(doc.numPages,max);i++){const pg=await doc.getPage(i);const v0=pg.getViewport({scale:1});const v=pg.getViewport({scale:1600/Math.max(v0.width,v0.height)});const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.85)))}return out}
+async function storeDocFile(file){
+  if(file.type!=='application/pdf')return [await storeFile(file,2000)];
+  const base=file.name.replace(/\.pdf$/i,''),out=[];
+  try{toast('Turning the PDF into pictures…');const pages=await pdfPages(file);for(let i=0;i<pages.length;i++){const b=pages[i];const nm=pages.length>1?`${base} – page ${i+1}`:base;if(assets){const r=await assets.upload(b,{type:'image/jpeg'});out.push({src:'/_blob/'+r.id,name:nm,type:'image/jpeg'})}else out.push({src:await shrinkURL(b,1200,.8),name:nm,type:'image/jpeg'})}}catch(e){toast('Could not turn this PDF into pictures; kept the PDF')}
+  try{out.push(await storeFile(file,2000))}catch(e){if(!out.length)throw e;toast(e.message||'Kept the pictures; the original PDF could not be saved')}
+  return out;
+}
+function zoom(f,title){const fs=Array.isArray(f)?f:[f];const z=document.createElement('div');z.className='zoom';z.innerHTML=`${title?`<div class="zt">${esc(title)}</div>`:''}${fs.map(x=>`<img src="${esc(safeSrc(x.src))}" alt="${esc(x.name)}">`).join('')}<button class="btn small zclose">Close</button>`;let big=false;z.onclick=e=>{if(e.target.closest('.zclose')){z.remove();return}big=!big;z.classList.toggle('big',big)};document.body.append(z)}
 function dropFile(src){if(assets&&/^\/_blob\//.test(src||''))assets.delete(src.slice(7)).catch(()=>{})}
 function confirmBtn(btn,label,fn){if(btn.dataset.armed){fn();return}btn.dataset.armed=1;btn.dataset.orig=btn.textContent;btn.textContent=label;setTimeout(()=>{if(btn.isConnected&&btn.dataset.armed){delete btn.dataset.armed;btn.textContent=btn.dataset.orig}},3500)}
 async function openPdf(src){try{const u=/^data:/.test(src)?URL.createObjectURL(await toBlob(src)):src;const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()}catch(e){toast('Could not open the PDF here')}}
@@ -628,10 +679,10 @@ function viewDoc(did){
   const link=/^https:\/\//.test(d.link||'')?d.link:'';
   open(`<div class="sheet-h"><h2>${esc(d.title)}</h2><button class="btn small ghost" data-close>Close</button></div>
   ${d.note?`<p style="margin-top:0">${esc(d.note)}</p>`:''}${link?`<p><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link.replace(/^https:\/\//,'').replace(/\/$/,''))}</a></p>`:''}
-  <div class="files">${d.files.map((f,k)=>isPdf(f)?`<div class="fchip"><span class="pv">PDF</span><span>${esc(f.name)}</span><button class="btn small" data-openpdf="${k}">Open</button></div>`:`<img src="${esc(safeSrc(f.src))}" alt="${esc(f.name)}">`).join('')||'<p class="note">No files yet. Tap Edit to add a photo or PDF.</p>'}</div>
+  ${d.files.some(f=>!isPdf(f))?'<p class="note" style="margin:0 0 8px">Tap a page to zoom in.</p>':''}<div class="files">${d.files.map((f,k)=>isPdf(f)?'':`<button class="docimg" data-zoom="${k}"><img src="${esc(safeSrc(f.src))}" alt="${esc(f.name)}"></button>`).join('')}${d.files.map((f,k)=>isPdf(f)?`<div class="fchip"><span class="pv">PDF</span><span>${d.files.some(g=>!isPdf(g))?'Original PDF: ':''}${esc(f.name)}</span><button class="btn small" data-openpdf="${k}">Open</button></div>`:'').join('')||''}${d.files.length?'':'<p class="note">No files yet. Tap Edit to add a photo or PDF.</p>'}</div>
   <div class="actions"><label class="tick"><input type="checkbox" id="vready" ${d.ready?'checked':''}> Ready to go</label><button class="btn" data-edit>Edit</button></div>`,s=>{
     s.querySelector('#vready').onchange=e=>{d.ready=e.target.checked;save();toast(d.ready?'Marked ready':'Marked to do')};
-    s.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.openpdf)openPdf(d.files[+t.dataset.openpdf].src);else if(t.hasAttribute('data-edit'))editDoc(did)});
+    s.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.openpdf)openPdf(d.files[+t.dataset.openpdf].src);else if(t.dataset.zoom)zoom(d.files[+t.dataset.zoom]);else if(t.hasAttribute('data-edit'))editDoc(did)});
   });
 }
 function editDoc(did){
@@ -648,7 +699,7 @@ function editDoc(did){
   <div class="actions">${isNew?'<span></span>':'<button class="btn danger" data-del>Delete document</button>'}<button class="btn main" data-save>${isNew?'Add':'Save'}</button></div>`;
   const read=s=>{d.title=s.querySelector('#dt').value.trim();d.group=s.querySelector('#dg').value;d.note=s.querySelector('#dn').value;d.link=s.querySelector('#dl').value.trim();d.ready=s.querySelector('#dr').checked};
   const mount=s=>{
-    s.querySelector('#df').onchange=async e=>{read(s);busy=true;s.innerHTML=body();mount(s);for(const f of e.target.files){try{d.files.push(await storeFile(f,2000))}catch(x){toast(x.message||'Could not add that file')}}busy=false;s.innerHTML=body();mount(s)};
+    s.querySelector('#df').onchange=async e=>{read(s);busy=true;s.innerHTML=body();mount(s);for(const f of e.target.files){try{d.files.push(...await storeDocFile(f))}catch(x){toast(x.message||'Could not add that file')}}busy=false;s.innerHTML=body();mount(s)};
     s.onclick=e=>{const t=e.target.closest('button');if(!t)return;
       if(t.dataset.rmf){read(s);removed.push(...d.files.splice(+t.dataset.rmf,1));s.innerHTML=body();mount(s)}
       else if(t.hasAttribute('data-save')){if(busy){toast('Wait for the upload to finish');return}read(s);if(!d.title){toast('Give it a name');return}const k=S.docs.findIndex(x=>x.id===d.id);k<0?S.docs.push(d):S.docs[k]=d;removed.forEach(f=>dropFile(f.src));save();close();toast('Saved')}
@@ -767,7 +818,7 @@ function editFit(fid,dayId){
 /* events */
 document.addEventListener('click',e=>{
   if(M.contains(e.target))return;
-  const t=e.target.closest('[data-item],[data-fit],[data-act],[data-filter],[data-pcity],[data-ffil],[data-cday],[data-delcheck],[data-doc],[data-place],[data-food],[data-editday]');if(!t)return;
+  const t=e.target.closest('[data-item],[data-fit],[data-act],[data-filter],[data-pcity],[data-ffil],[data-cday],[data-imm],[data-delcheck],[data-doc],[data-place],[data-food],[data-editday]');if(!t)return;
   const ds=t.dataset;
   if(ds.item)editItem(ds.item);
   else if(ds.fit)editFit(ds.fit);
@@ -779,6 +830,7 @@ document.addEventListener('click',e=>{
   else if(ds.pcity){pcity=ds.pcity;render()}
   else if(ds.ffil){ffil=ds.ffil;render()}
   else if(ds.cday){cday=+ds.cday;render()}
+  else if(ds.imm){const d=S.docs.find(x=>x.id===ds.imm);const im=d.files.filter(f=>!isPdf(f));if(im.length)zoom(im,d.title);else if(d.files.length)viewDoc(d.id);else editDoc(d.id)}
   else if(ds.delcheck){S.checklist=S.checklist.filter(c=>c.id!==ds.delcheck);save();render()}
   else{const a=ds.act;
     if(a==='newfit')editFit(null,ds.day);
@@ -787,6 +839,7 @@ document.addEventListener('click',e=>{
     else if(a==='newplace')editPlace();
     else if(a==='newfood')editFood();
     else if(a==='trip')editTrip();
+    else if(a==='summary')editSummary();
     else if(a==='unpackall'){S.items.forEach(i=>i.packed=false);S.checklist.forEach(c=>c.done=false);save();render()}
     else if(a==='addday'){const d={id:uid(),city:S.days.at(-1)?.city||'Taipei',plan:'',stops:[]};S.days.push(d);save();render();editDay(d.id)}}
 });
