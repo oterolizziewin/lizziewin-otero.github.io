@@ -299,7 +299,6 @@ input[type=color]{width:44px;height:34px;border:1px solid var(--line);border-rad
   <a class="tab" href="#places">Places</a>
   <a class="tab" href="#food">Food</a>
   <a class="tab" href="#ootd">Outfits</a>
-  <a class="tab" href="#closet">Closet</a>
   <a class="tab" href="#packing">Packing</a>
 </nav></div>
 <main class="pad"><div class="wrap" id="view"></div></main>
@@ -663,7 +662,7 @@ function vPrep(){
   <div class="cols">${groups.map(g=>{const its=P.filter(x=>x.day===g);const isToday=new RegExp('^'+todayLbl+'\\b').test(g);return `<section class="prepday ${isToday?'today':''}"><h3>${esc(g)} <small>${its.filter(x=>x.done).length}/${its.length}</small></h3>${its.map(x=>{const d=x.doc?findDoc(x.doc):null;return `<div class="row ${x.done?'done':''}"><input type="checkbox" id="pr-${x.id}" data-toggle="prep:${x.id}" ${x.done?'checked':''}><label for="pr-${x.id}">${esc(x.text)}${x.note?`<span class="pnote">${esc(x.note)}</span>`:''}${d&&d.files.length?`<span class="pnote ok">Saved in Documents: ${esc(d.title)}</span>`:''}</label><button class="x" data-delprep="${x.id}" aria-label="Remove">×</button></div>`}).join('')}</section>`}).join('')}</div>
   <form class="addrow" id="addprep"><select id="prepday" style="max-width:180px">${(groups.length?groups:['To do']).map(g=>`<option>${esc(g)}</option>`).join('')}</select><input type="text" id="newprep" placeholder="Add a task"><button class="btn">Add</button></form>`;
 }
-const VIEWS={prep:vPrep,immigration:vImm,conference:vConf,home:vHome,docs:vDocs,itinerary:vItin,places:vPlaces,food:vFood,ootd:vOotd,closet:vCloset,packing:vPack};
+const VIEWS={prep:vPrep,immigration:vImm,conference:vConf,home:vHome,docs:vDocs,itinerary:vItin,places:vPlaces,food:vFood,ootd:vOotd,packing:vPack};
 function route(){const h=location.hash.slice(1);return VIEWS[h]?h:'home'}
 function render(){head();const r=route();document.getElementById('view').innerHTML=VIEWS[r]();document.querySelectorAll('.tab').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+r?'page':'false'))}
 /* modal */
