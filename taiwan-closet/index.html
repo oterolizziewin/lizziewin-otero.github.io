@@ -291,7 +291,6 @@ input[type=color]{width:44px;height:34px;border:1px solid var(--line);border-rad
 </header>
 <div class="tabs pad"><nav class="wrap" id="tabs">
   <a class="tab" href="#home">Home</a>
-  <a class="tab" href="#prep">Before the trip</a>
   <a class="tab" href="#immigration">Immigration</a>
   <a class="tab" href="#conference">PACLIC 40</a>
   <a class="tab" href="#docs">Documents</a>
@@ -521,7 +520,7 @@ function vHome(){
   const d=S.days[di];const missing=S.docs.filter(x=>!x.ready).slice(0,5);
   const cn=daysTo(CONF.paper.date);
   const PP=S.prep||[],pd=PP.filter(x=>x.done).length;
-  return `<a class="btn main" href="#immigration" style="width:100%;min-height:56px;font-size:18px;margin-bottom:12px">Show immigration documents</a>${PP.length?`<a class="talkbar" href="#prep" style="background:var(--butter);color:#2a2200"><b>Before the trip</b><span>${pd} of ${PP.length} done · ${PP.filter(x=>!x.done).slice(0,2).map(x=>esc(x.text)).join(' · ')}</span></a>`:''}<a class="talkbar" href="#conference"><b>Our PACLIC 40 talk</b><span>Thu, Dec 10 · Session 1A, 10:30–12:10 · Conference Room 1, NTU · 4th talk · ${inDays(cn)}</span></a><div class="tiles">${T.map(([h,c,t,b,s])=>`<a class="tile ${c}" href="#${h}"><div><b>${b}</b><h3>${t}</h3><p>${s}</p></div><svg viewBox="0 0 64 64" aria-hidden="true">${ICON[h==='ootd'?'ootd':h]}</svg></a>`).join('')}</div>
+  return `<a class="btn main" href="#immigration" style="width:100%;min-height:56px;font-size:18px;margin-bottom:12px">Show immigration documents</a><a class="talkbar" href="#conference"><b>Our PACLIC 40 talk</b><span>Thu, Dec 10 · Session 1A, 10:30–12:10 · Conference Room 1, NTU · 4th talk · ${inDays(cn)}</span></a><div class="tiles">${T.map(([h,c,t,b,s])=>`<a class="tile ${c}" href="#${h}"><div><b>${b}</b><h3>${t}</h3><p>${s}</p></div><svg viewBox="0 0 64 64" aria-hidden="true">${ICON[h==='ootd'?'ootd':h]}</svg></a>`).join('')}</div>
   <div class="next"><div class="panel"><h3>${di===0&&Math.round((today-dDate(0))/864e5)<0?'First day':'Today'}: Day ${di+1}, ${esc(d.city)}</h3>${stopsList(d)}<a class="btn small" href="#itinerary">Full itinerary</a></div>
   <div class="panel"><h3>Still to sort out</h3>${missing.length?missing.map(x=>`<div class="row"><input type="checkbox" id="hd-${x.id}" data-toggle="docs:${x.id}"><label for="hd-${x.id}">${esc(x.title)}</label></div>`).join(''):'<p class="note">All documents are ready.</p>'}<a class="btn small" href="#docs" style="margin-top:10px">All documents</a></div></div>`;
 }
@@ -664,7 +663,7 @@ function vPrep(){
   <div class="cols">${groups.map(g=>{const its=P.filter(x=>x.day===g);const isToday=new RegExp('^'+todayLbl+'\\b').test(g);return `<section class="prepday ${isToday?'today':''}"><h3>${esc(g)} <small>${its.filter(x=>x.done).length}/${its.length}</small></h3>${its.map(x=>{const d=x.doc?findDoc(x.doc):null;return `<div class="row ${x.done?'done':''}"><input type="checkbox" id="pr-${x.id}" data-toggle="prep:${x.id}" ${x.done?'checked':''}><label for="pr-${x.id}">${esc(x.text)}${x.note?`<span class="pnote">${esc(x.note)}</span>`:''}${d&&d.files.length?`<span class="pnote ok">Saved in Documents: ${esc(d.title)}</span>`:''}</label><button class="x" data-delprep="${x.id}" aria-label="Remove">×</button></div>`}).join('')}</section>`}).join('')}</div>
   <form class="addrow" id="addprep"><select id="prepday" style="max-width:180px">${(groups.length?groups:['To do']).map(g=>`<option>${esc(g)}</option>`).join('')}</select><input type="text" id="newprep" placeholder="Add a task"><button class="btn">Add</button></form>`;
 }
-const VIEWS={prep:vPrep,immigration:vImm,conference:vConf,home:vHome,docs:vDocs,itinerary:vItin,places:vPlaces,food:vFood,ootd:vOotd,packing:vPack};
+const VIEWS={immigration:vImm,conference:vConf,home:vHome,docs:vDocs,itinerary:vItin,places:vPlaces,food:vFood,ootd:vOotd,packing:vPack};
 function route(){const h=location.hash.slice(1);return VIEWS[h]?h:'home'}
 function render(){head();const r=route();document.getElementById('view').innerHTML=VIEWS[r]();document.querySelectorAll('.tab').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+r?'page':'false'))}
 /* modal */
